@@ -1,0 +1,358 @@
+<div class="modal-header" style="
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+">
+    <div>
+        <h2 style="
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem 0;
+        ">
+            {{ blood_inventory.bloodType }} Blood Inventory
+        </h2>
+        <p style="
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        ">
+            Detailed information
+        </p>
+    </div>
+
+    <button
+        type="button"
+        onclick="closeModal()"
+        style="
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        "
+        onmouseover="this.style.background='var(--primary)'; this.style.color='white'; this.style.borderColor='var(--primary)';"
+        onmouseout="this.style.background='var(--surface-light)'; this.style.color='var(--text-secondary)'; this.style.borderColor='var(--border)';"
+    >
+        <i class="bi bi-x-lg" style="font-size: 1.25rem;"></i>
+    </button>
+</div>
+
+<div class="modal-body" style="padding: 2rem;">
+
+    <!-- Blood Type Hero -->
+    <div style="
+        text-align: center;
+        padding: 2.5rem 2rem;
+        background: linear-gradient(135deg, rgba(220, 38, 38, 0.12), rgba(220, 38, 38, 0.04));
+        border: 2px solid var(--primary);
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    ">
+        <div style="
+            font-size: 5rem;
+            font-weight: 800;
+            font-family: 'Space Mono', monospace;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        ">
+            {{ blood_inventory.bloodType }}
+        </div>
+        <div style="
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+        ">
+            Blood Type
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div style="
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    ">
+
+        <!-- Units Available -->
+        <div style="
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        ">
+            <div style="
+                color: var(--text-secondary);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.75rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            ">
+                <i class="bi bi-droplet"></i>
+                Units Available
+            </div>
+            <div style="
+                font-size: 2.5rem;
+                font-weight: 800;
+                font-family: 'Space Mono', monospace;
+                color: var(--primary);
+            ">
+                {{ blood_inventory.unitsAvailable }}
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div style="
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        ">
+            <div style="
+                color: var(--text-secondary);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.75rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            ">
+                <i class="bi bi-clipboard-pulse"></i>
+                Status
+            </div>
+            <div>
+                <span class="status-badge status-{{ blood_inventory.status }}" style="
+                    display: inline-block;
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                    font-size: 0.875rem;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                ">
+                    {{ blood_inventory.status|upper }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Storage Location -->
+        <div style="
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        ">
+            <div style="
+                color: var(--text-secondary);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.75rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            ">
+                <i class="bi bi-geo-alt"></i>
+                Storage Location
+            </div>
+            <div style="
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--text);
+            ">
+                {{ blood_inventory.storageLocation ?? 'Not specified' }}
+            </div>
+        </div>
+
+        <!-- Expiry Date -->
+        <div style="
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        ">
+            <div style="
+                color: var(--text-secondary);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.75rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            ">
+                <i class="bi bi-calendar-x"></i>
+                Expiry Date
+            </div>
+            <div style="
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--text);
+            ">
+                {{ blood_inventory.expiryDate ? blood_inventory.expiryDate|date('M d, Y') : 'Not set' }}
+            </div>
+        </div>
+
+        <!-- Last Updated -->
+        <div style="
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        ">
+            <div style="
+                color: var(--text-secondary);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                margin-bottom: 0.75rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            ">
+                <i class="bi bi-clock"></i>
+                Last Updated
+            </div>
+            <div style="
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: var(--text);
+            ">
+                {{ blood_inventory.lastUpdated ? blood_inventory.lastUpdated|date('M d, Y h:i A') : 'Not available' }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notes -->
+    {% if blood_inventory.notes %}
+        <div style="
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        ">
+            <h3 style="
+                margin: 0 0 1rem 0;
+                font-size: 1rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            ">
+                <i class="bi bi-sticky"></i>
+                Notes
+            </h3>
+            <p style="
+                margin: 0;
+                color: var(--text-secondary);
+                line-height: 1.8;
+                font-size: 0.9375rem;
+            ">
+                {{ blood_inventory.notes }}
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+
+<div class="modal-footer" style="
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+">
+    <button
+        type="button"
+        onclick="closeModal()"
+        style="
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-light);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        "
+        onmouseover="this.style.background='var(--border)';"
+        onmouseout="this.style.background='var(--surface-light)';"
+    >
+        <i class="bi bi-x-circle"></i>
+        Close
+    </button>
+
+    <button
+        type="button"
+        onclick="closeModal(); openEditModal({{ blood_inventory.id }})"
+        style="
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        "
+        onmouseover="this.style.background='#991B1B';"
+        onmouseout="this.style.background='var(--primary)';"
+    >
+        <i class="bi bi-pencil"></i>
+        Edit
+    </button>
+
+    <button
+        type="button"
+        onclick="handleDelete({{ blood_inventory.id }}, '{{ csrf_token('delete' ~ blood_inventory.id) }}')"
+        style="
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            background: #EF4444;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        "
+        onmouseover="this.style.background='#DC2626';"
+        onmouseout="this.style.background='#EF4444';"
+    >
+        <i class="bi bi-trash"></i>
+        Delete
+    </button>
+</div>

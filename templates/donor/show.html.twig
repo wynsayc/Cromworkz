@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Donor{% endblock %}
+
+{% block body %}
+    <h1>Donor</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ donor.id }}</td>
+            </tr>
+            <tr>
+                <th>First_name</th>
+                <td>{{ donor.firstName }}</td>
+            </tr>
+            <tr>
+                <th>Last_name</th>
+                <td>{{ donor.lastName }}</td>
+            </tr>
+            <tr>
+                <th>Date_of_birth</th>
+                <td>{{ donor.dateOfBirth ? donor.dateOfBirth|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Blood_type</th>
+                <td>{{ donor.bloodType }}</td>
+            </tr>
+            <tr>
+                <th>Gender</th>
+                <td>{{ donor.gender }}</td>
+            </tr>
+            <tr>
+                <th>Phone</th>
+                <td>{{ donor.phone }}</td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>{{ donor.email }}</td>
+            </tr>
+            <tr>
+                <th>Address</th>
+                <td>{{ donor.address }}</td>
+            </tr>
+            <tr>
+                <th>Is_active</th>
+                <td>{{ donor.isActive ? 'Yes' : 'No' }}</td>
+            </tr>
+            <tr>
+                <th>Last_donation_date</th>
+                <td>{{ donor.lastDonationDate ? donor.lastDonationDate|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Total_donations</th>
+                <td>{{ donor.totalDonations }}</td>
+            </tr>
+            <tr>
+                <th>Medical_history</th>
+                <td>{{ donor.medicalHistory }}</td>
+            </tr>
+            <tr>
+                <th>Notes</th>
+                <td>{{ donor.notes }}</td>
+            </tr>
+            <tr>
+                <th>Created_at</th>
+                <td>{{ donor.createdAt ? donor.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Updated_at</th>
+                <td>{{ donor.updatedAt ? donor.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_donor_index') }}">back to list</a>
+
+    <a href="{{ path('app_donor_edit', {'id': donor.id}) }}">edit</a>
+
+    {{ include('donor/_delete_form.html.twig') }}
+{% endblock %}

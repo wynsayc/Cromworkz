@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Service\ActivityLogService;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +16,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordC
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
+use App\Entity\User;
 
 class UserAuthenticator extends AbstractLoginFormAuthenticator
 {
@@ -22,8 +24,10 @@ class UserAuthenticator extends AbstractLoginFormAuthenticator
 
     public const LOGIN_ROUTE = 'app_login';
 
-    public function __construct(private UrlGeneratorInterface $urlGenerator)
-    {
+    public function __construct(
+        private UrlGeneratorInterface $urlGenerator,
+        private ActivityLogService $activityLogService
+    ) {
     }
 
     public function authenticate(Request $request): Passport
@@ -44,13 +48,30 @@ class UserAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        // Log successful login
+        $user = $token->getUser();
+        if ($user instanceof User) {
+            $this->activityLogService->logLogin($user);
+        }
+
+        // Respect the originally requested URL (e.g. after session expiry redirect)
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
         }
 
-        // For example:
-        return new RedirectResponse($this->urlGenerator->generate('app_dashboard'));
-        // throw new \Exception('TODO: provide a valid redirect inside '.__FILE__);
+        // Role-based redirect
+        if ($user instanceof User) {
+            if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+                return new RedirectResponse($this->urlGenerator->generate('app_dashboard'));
+            }
+
+            if (in_array('ROLE_STAFF', $user->getRoles(), true)) {
+                return new RedirectResponse($this->urlGenerator->generate('app_staff_dashboard'));
+            }
+        }
+
+        // Fallback — should not normally be reached
+        return new RedirectResponse($this->urlGenerator->generate('app_login'));
     }
 
     protected function getLoginUrl(Request $request): string

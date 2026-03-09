@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Critical Stock Alerts - BloodLink{% endblock %}
+
+{% block body %}
+<div class="py-8 px-4 md:px-6 space-y-6">
+
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a href="{{ path('blood_inventory_index') }}" class="btn-icon-secondary">
+                <span data-feather="arrow-left" class="w-5 h-5"></span>
+            </a>
+            <div>
+                <h1 class="text-4xl font-extrabold text-secondary flex items-center gap-3">
+                    <span data-feather="alert-triangle" class="w-8 h-8 text-red-500"></span>
+                    Critical Stock Alerts
+                </h1>
+                <p class="text-text-muted mt-2">Blood types below critical threshold levels</p>
+            </div>
+        </div>
+        <a href="{{ path('blood_inventory_index') }}" class="btn-secondary flex items-center gap-2">
+            <span data-feather="package" class="w-4 h-4"></span>
+            Full Inventory
+        </a>
+    </header>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} flex items-center gap-3 p-4 rounded-lg shadow-sm">
+                <span data-feather="{% if label == 'success' %}check-circle{% elseif label == 'danger' %}alert-circle{% else %}info{% endif %}" class="w-5 h-5"></span>
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+        <div class="flex items-start gap-3">
+            <span data-feather="alert-triangle" class="w-5 h-5 text-red-500 mt-0.5"></span>
+            <div>
+                <h3 class="font-semibold text-red-900 mb-2">Critical Stock Warning</h3>
+                <p class="text-sm text-red-800">
+                    These blood types have fallen below their critical threshold levels and require immediate replenishment. 
+                    Contact eligible donors or coordinate with other blood banks.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-surface-white rounded-xl shadow-lg border border-divider/50 overflow-hidden">
+        <div class="p-6 border-b border-divider bg-red-50">
+            <h2 class="text-xl font-bold text-secondary flex items-center gap-2">
+                <span data-feather="alert-circle" class="w-5 h-5 text-red-500"></span>
+                Critical Inventory ({{ critical_inventory|length }})
+            </h2>
+        </div>
+
+        {% if critical_inventory is empty %}
+            <div class="p-12 text-center">
+                <span data-feather="check-circle" class="w-16 h-16 text-green-500 mx-auto mb-4"></span>
+                <p class="text-text-muted text-lg">All stock levels are healthy.</p>
+                <p class="text-sm text-text-muted mt-2">No blood types are below critical threshold.</p>
+            </div>
+        {% else %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-background-light">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Blood Type</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Current Stock</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Critical Level</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Shortage</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Expiry Date</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold text-secondary uppercase tracking-wider">Storage</th>
+                            <th class="px-6 py-4 text-center text-xs font-semibold text-secondary uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-divider">
+                        {% for inventory in critical_inventory %}
+                            <tr class="hover:bg-red-50 transition duration-150 bg-red-50/50">
+                                <td class="px-6 py-4">
+                                    <span class="px-4 py-2 text-xl font-extrabold rounded-full bg-red-100 text-red-700">
+                                        {{ inventory.bloodType }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-2xl font-bold text-red-600">{{ inventory.unitsAvailable }}</div>
+                                    <div class="text-sm text-text-muted">units</div>
+                                </td>
+                                <td class="px-6 py-4 text-secondary font-semibold">{{ inventory.criticalLevel }} units</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-3 py-1 text-sm font-bold rounded-full bg-red-100 text-red-700">
+                                        -{{ inventory.criticalLevel - inventory.unitsAvailable }} units
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    {% if inventory.expiryDate %}
+                                        <div class="text-sm text-secondary">
+                                            {{ inventory.expiryDate|date('M d, Y') }}
+                                            <div class="text-xs text-text-muted">{{ inventory.daysUntilExpiry }} days</div>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-text-muted text-sm">Not set</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-6 py-4 text-secondary">{{ inventory.storageLocation ?? 'Not specified' }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="{{ path('blood_inventory_show', {'id': inventory.id}) }}" class="btn-primary text-sm px-3 py-1 flex items-center gap-1" title="Replenish">
+                                            <span data-feather="plus" class="w-3 h-3"></span>
+                                            Replenish
+                                        </a>
+                                        <a href="{{ path('blood_inventory_edit', {'id': inventory.id}) }}" class="btn-icon-secondary" title="Edit">
+                                            <span data-feather="edit-2" class="w-4 h-4"></span>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

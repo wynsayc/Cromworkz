@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Donor index{% endblock %}
+
+{% block body %}
+    <h1>Donor index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>First_name</th>
+                <th>Last_name</th>
+                <th>Date_of_birth</th>
+                <th>Blood_type</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Is_active</th>
+                <th>Last_donation_date</th>
+                <th>Total_donations</th>
+                <th>Medical_history</th>
+                <th>Notes</th>
+                <th>Created_at</th>
+                <th>Updated_at</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for donor in donors %}
+            <tr>
+                <td>{{ donor.id }}</td>
+                <td>{{ donor.firstName }}</td>
+                <td>{{ donor.lastName }}</td>
+                <td>{{ donor.dateOfBirth ? donor.dateOfBirth|date('Y-m-d') : '' }}</td>
+                <td>{{ donor.bloodType }}</td>
+                <td>{{ donor.gender }}</td>
+                <td>{{ donor.phone }}</td>
+                <td>{{ donor.email }}</td>
+                <td>{{ donor.address }}</td>
+                <td>{{ donor.isActive ? 'Yes' : 'No' }}</td>
+                <td>{{ donor.lastDonationDate ? donor.lastDonationDate|date('Y-m-d') : '' }}</td>
+                <td>{{ donor.totalDonations }}</td>
+                <td>{{ donor.medicalHistory }}</td>
+                <td>{{ donor.notes }}</td>
+                <td>{{ donor.createdAt ? donor.createdAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ donor.updatedAt ? donor.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_donor_show', {'id': donor.id}) }}">show</a>
+                    <a href="{{ path('app_donor_edit', {'id': donor.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="17">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_donor_new') }}">Create new</a>
+{% endblock %}

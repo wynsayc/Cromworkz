@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\ChangePasswordFormType;
+use App\Service\ActivityLogService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -15,7 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class ProfileSettingsController extends AbstractController
 {
     #[Route('/profile/settings', name: 'app_profile_settings')]
-    public function profile(): Response
+    public function profile(ActivityLogService $activityLogService): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -23,6 +24,13 @@ class ProfileSettingsController extends AbstractController
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
+
+        // Log profile view
+        $activityLogService->logUserActivity(
+            sprintf('Viewed profile settings'),
+            $user->getId(),
+            ['username' => $user->getUsername()]
+        );
 
         return $this->render('profile/index.html.twig', [
             'user' => $user,
@@ -33,7 +41,8 @@ class ProfileSettingsController extends AbstractController
     public function changePassword(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        ActivityLogService $activityLogService
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -57,6 +66,13 @@ class ProfileSettingsController extends AbstractController
 
                 $entityManager->persist($user);
                 $entityManager->flush();
+
+                // Log password change
+                $activityLogService->logUserActivity(
+                    sprintf('Changed password for user: %s', $user->getUsername()),
+                    $user->getId(),
+                    ['username' => $user->getUsername()]
+                );
 
                 $this->addFlash('success', 'Password changed successfully.');
 

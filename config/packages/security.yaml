@@ -39,16 +39,16 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be usedq
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/dashboard, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/dashboard, roles: ["ROLE_ADMIN" , "ROLE_STAFF"] }
 
-        - { path: ^/burial/plot, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
+        - { path: ^/staff/dashboard, roles: ["ROLE_STAFF"] }
 
-        - { path: ^/deceased, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
+        - { path: ^/blood/inventory, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
 
-        - { path: ^/burial/record, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
+        - { path: ^/profiles, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
 
-        - { path: ^/activity-logs, roles: ["ROLE_ADMIN", "ROLE_STAFF"] }
+        - { path: ^/activity-logs, roles: ["ROLE_ADMIN"] }
         - { path: ^/register, roles: PUBLIC_ACCESS }
 when@test:
     security:

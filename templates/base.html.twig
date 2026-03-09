@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Cemetery Management System{% endblock %}</title>
+    <title>{% block title %}BloodLink Management System{% endblock %}</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -11,78 +11,101 @@
             theme: {
                 extend: {
                     colors: {
-                        'primary': '#D27F5A',
-                        'primary-dark': '#B86C4B',
-                        'secondary': '#4A342C',
-                        'sidebar-bg': '#3A2E2A',
-                        'sidebar-text': '#F5E6DA',
-                        'sidebar-hover': '#57423D',
-                        'sidebar-active': '#D27F5A',
-                        'background-light': '#FFF9F5',
-                        'surface-white': '#FFFFFF',
-                        'divider': '#6B5751',
-                        'text-muted': '#A3948C',
+                        'primary': '#DC2626',
+                        'primary-dark': '#991B1B',
+                        'secondary': '#EF4444',
+                        'sidebar-bg': '#1A1A1A',
+                        'sidebar-text': '#FFFFFF',
+                        'sidebar-hover': '#252525',
+                        'sidebar-active': '#DC2626',
+                        'background-light': '#0F0F0F',
+                        'surface-white': '#1A1A1A',
+                        'divider': '#2A2A2A',
+                        'text-muted': '#A3A3A3',
+                        'success': '#10B981',
+                        'warning': '#F59E0B',
+                        'danger': '#EF4444',
                     },
                     boxShadow: {
-                        'subtle': '0 4px 10px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05)',
+                        'subtle': '0 4px 10px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2)',
                     },
                     fontFamily: {
-                        'sans': ['Poppins', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', '"Noto Sans"', 'sans-serif'],
-                        'serif': ['Merriweather', 'ui-serif', 'Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
+                        'sans': ['Outfit', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', '"Noto Sans"', 'sans-serif'],
+                        'mono': ['Space Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'monospace'],
                     }
                 }
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
-    <script src="https://unpkg.com/feather-icons"></script>
     {% block stylesheets %}{% endblock %}
 </head>
 
-<body class="bg-background-light text-secondary font-sans antialiased">
+<body class="bg-background-light text-sidebar-text font-sans antialiased">
 
 {% set current_path = app.request.attributes.get('_route') %}
 
 <div class="min-h-screen flex">
 
     <button id="menuToggle" class="fixed top-4 left-4 z-40 p-2 md:hidden bg-primary text-white rounded-lg shadow-lg hover:bg-primary-dark transition duration-150">
-        <span data-feather="menu" class="w-6 h-6"></span>
+        <i class="bi bi-list text-2xl"></i>
     </button>
 
-    <aside id="sidebar" class="w-60 bg-sidebar-bg flex flex-col transition-all duration-300 ease-in-out transform -translate-x-full md:translate-x-0 fixed inset-y-0 left-0 z-30 shadow-2xl md:shadow-none">
+    <aside id="sidebar" class="w-64 bg-sidebar-bg flex flex-col transition-all duration-300 ease-in-out transform -translate-x-full md:translate-x-0 fixed inset-y-0 left-0 z-30 shadow-2xl md:shadow-none border-r border-divider">
 
         <div class="p-6 border-b border-divider mb-4">
-            <h1 class="text-2xl font-extrabold text-sidebar-text flex items-center gap-2">
-                <span class="text-3xl leading-none text-sidebar-active">⚱️</span>
-                <span class="font-poppins text-sidebar-text tracking-wider">LUMORA</span>
+            <h1 class="text-2xl font-bold text-primary flex items-center gap-2">
+                <i class="bi bi-droplet-fill text-3xl"></i>
+                <span class="font-sans tracking-wide">BloodLink</span>
             </h1>
+            <p class="text-xs text-text-muted mt-1">Blood Management System</p>
         </div>
 
         <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
 
             {# Define role-based links #}
-            {% set adminLinks = [
-                {'path': 'app_dashboard', 'icon': 'grid', 'label': 'Dashboard'},
-                {'path': 'app_deceased_index', 'icon': 'users', 'label': 'Deceased Records'},
-                {'path': 'app_burial_plot_index', 'icon': 'map-pin', 'label': 'Burial Plots'},
-                {'path': 'app_burial_record_index', 'icon': 'file-text', 'label': 'Burial Records'},
-                {'path': 'app_user_index', 'icon': 'file-text', 'label': 'User Management'},
-                {'path': 'app_activity_logs', 'icon': 'activity', 'label': 'Activity Logs'},
+            {# {% set adminLinks = [
+                {'path': 'app_dashboard', 'icon': 'bi-speedometer2', 'label': 'Dashboard'},
+                {'path': 'app_donor_index', 'icon': 'bi-people', 'label': 'Donors'},
+                {'path': 'app_donation_index', 'icon': 'bi-heart-pulse', 'label': 'Donations'},
+                {'path': 'app_blood_inventory_index', 'icon': 'bi-droplet-half', 'label': 'Blood Inventory'},
+                {'path': 'app_blood_request_index', 'icon': 'bi-clipboard-check', 'label': 'Blood Requests'},
+                {'path': 'app_user_index', 'icon': 'bi-person-gear', 'label': 'User Management'},
+                {'path': 'app_activity_logs', 'icon': 'bi-clock-history', 'label': 'Activity Logs'},
+            ] %} #}
+                        {% set adminLinks = [
+                {'path': 'app_dashboard', 'icon': 'bi-speedometer2', 'label': 'Dashboard'},
+                {'path': 'app_blood_inventory_index', 'icon': 'bi-droplet-half', 'label': 'Blood Inventory'},
+                {'path': 'app_user_index', 'icon': 'bi-person-gear', 'label': 'User Management'},
+                {'path': 'app_activity_logs', 'icon': 'bi-clock-history', 'label': 'Activity Logs'},
             ] %}
 
-            {% set staffLinks = [
-                {'path': 'app_dashboard', 'icon': 'grid', 'label': 'Dashboard'},
-                {'path': 'app_deceased_index', 'icon': 'users', 'label': 'Deceased Records'},
-                {'path': 'app_burial_plot_index', 'icon': 'map-pin', 'label': 'Burial Plots'},
-                {'path': 'app_burial_record_index', 'icon': 'file-text', 'label': 'Burial Records'},
+            {# {% set staffLinks = [
+                {'path': 'app_dashboard', 'icon': 'bi-speedometer2', 'label': 'Dashboard'},
+                {'path': 'app_donor_index', 'icon': 'bi-people', 'label': 'Donors'},
+                {'path': 'app_donation_index', 'icon': 'bi-heart-pulse', 'label': 'Donations'},
+                {'path': 'app_blood_inventory_index', 'icon': 'bi-droplet-half', 'label': 'Blood Inventory'},
+                {'path': 'app_blood_request_index', 'icon': 'bi-clipboard-check', 'label': 'Blood Requests'},
+            ] %} #}
+                        {% set staffLinks = [
+                {'path': 'app_staff_dashboard', 'icon': 'bi-speedometer2', 'label': 'Dashboard'},
+                {'path': 'app_blood_inventory_index', 'icon': 'bi-droplet-half', 'label': 'Blood Inventory'},
             ] %}
+
+            {# {% set donorLinks = [
+                {'path': 'app_donor_dashboard', 'icon': 'bi-house', 'label': 'My Dashboard'},
+                {'path': 'app_donor_appointments', 'icon': 'bi-calendar-check', 'label': 'My Appointments'},
+                {'path': 'app_donor_history', 'icon': 'bi-clock-history', 'label': 'Donation History'},
+            ] %} #}
 
             {% if is_granted('ROLE_ADMIN') %}
                 {% set links = adminLinks %}
             {% elseif is_granted('ROLE_STAFF') %}
                 {% set links = staffLinks %}
+            {% elseif is_granted('ROLE_DONOR') %}
+                {% set links = donorLinks %}
             {% else %}
                 {% set links = [] %}
             {% endif %}
@@ -91,55 +114,94 @@
                 {% set isActive = (current_path == item.path) %}
                 <a class="flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition duration-150
                           {% if isActive %}
-                            bg-sidebar-active text-white shadow-md
+                            bg-sidebar-active text-white shadow-md border-l-3 border-primary
                           {% else %}
-                            text-sidebar-text hover:bg-sidebar-hover
+                            text-sidebar-text hover:bg-sidebar-hover hover:text-white
                           {% endif %}"
                    href="{{ path(item.path) }}">
-                    <span data-feather="{{ item.icon }}" class="w-5 h-5 {% if isActive %} text-white {% else %} text-text-muted {% endif %} transition duration-150"></span>
-                    {{ item.label }}
+                    <i class="{{ item.icon }} text-lg {% if isActive %} text-white {% else %} text-text-muted {% endif %} transition duration-150"></i>
+                    <span class="text-sm">{{ item.label }}</span>
                 </a>
             {% endfor %}
 
             {# Profile settings accessible for all roles #}
             <a class="flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition duration-150
                       {% if current_path == 'app_profile_settings' %}
-                        bg-sidebar-active text-white shadow-md
+                        bg-sidebar-active text-white shadow-md border-l-3 border-primary
                       {% else %}
-                        text-sidebar-text hover:bg-sidebar-hover
+                        text-sidebar-text hover:bg-sidebar-hover hover:text-white
                       {% endif %}"
                href="{{ path('app_profile_settings') }}">
-                <span data-feather="settings" class="w-5 h-5 {% if current_path == 'app_profile_settings' %} text-white {% else %} text-text-muted {% endif %} transition duration-150"></span> Profile Settings
+                <i class="bi bi-person-circle text-lg {% if current_path == 'app_profile_settings' %} text-white {% else %} text-text-muted {% endif %} transition duration-150"></i>
+                <span class="text-sm">Profile Settings</span>
             </a>
 
         </nav>
 
         <div class="p-4 mt-auto">
-            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-red-300 hover:bg-red-900/50 font-medium transition duration-150"
+            <div class="bg-sidebar-hover/50 rounded-lg p-3 mb-3 border border-divider">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                        <i class="bi bi-person-fill text-white text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-sidebar-text truncate">{{ app.user.username ?? 'User' }}</p>
+                        <p class="text-xs text-text-muted">
+                            {% if is_granted('ROLE_ADMIN') %}
+                                Administrator
+                            {% elseif is_granted('ROLE_STAFF') %}
+                                Staff Member
+                            {% elseif is_granted('ROLE_DONOR') %}
+                                Donor
+                            {% else %}
+                                User
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-900/30 font-medium transition duration-150 border border-red-900/50"
                href="{{ path('app_logout') }}">
-                <span data-feather="log-out" class="w-5 h-5"></span> Logout
+                <i class="bi bi-box-arrow-right text-lg"></i>
+                <span class="text-sm">Logout</span>
             </a>
         </div>
 
-        <div class="p-4 text-xs text-center text-text-muted bg-sidebar-hover/50">
-            v1.0 — Cemetery System
+        <div class="p-4 text-xs text-center text-text-muted bg-sidebar-hover/30 border-t border-divider">
+            <p class="mb-1">v1.0 — BloodLink System</p>
+            <p class="text-[10px]">Saving Lives, One Donation at a Time</p>
         </div>
     </aside>
 
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-secondary bg-opacity-50 z-20 hidden md:hidden transition-opacity duration-300 opacity-0"></div>
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black bg-opacity-75 z-20 hidden md:hidden transition-opacity duration-300 opacity-0"></div>
 
-    <main class="flex-1 md:ml-60 p-4 md:p-8">
+    <main class="flex-1 md:ml-64 min-h-screen">
         {% block body %}{% endblock %}
 
-        <footer class="mt-12 pt-6 border-t border-secondary/10 text-xs text-secondary/70 text-center">
-            © {{ "now"|date("Y") }} Cemetery Management System
+        <footer class="mt-12 pt-6 border-t border-divider/30 text-xs text-text-muted text-center px-4 md:px-8 pb-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-droplet-fill text-primary"></i>
+                    <span>© {{ "now"|date("Y") }} BloodLink Management System</span>
+                </div>
+                <div class="flex items-center gap-4 text-[10px]">
+                    <span class="flex items-center gap-1">
+                        <i class="bi bi-shield-check text-success"></i>
+                        Secure Platform
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <i class="bi bi-heart-pulse text-primary"></i>
+                        Saving Lives Daily
+                    </span>
+                </div>
+            </div>
         </footer>
     </main>
 </div>
 
 <script>
-    feather.replace();
-
+    // Mobile menu toggle
     const sidebar = document.getElementById("sidebar");
     const menuToggle = document.getElementById("menuToggle");
     const sidebarBackdrop = document.getElementById("sidebar-backdrop");
@@ -167,6 +229,16 @@
     if (sidebarBackdrop) {
         sidebarBackdrop.addEventListener("click", hideSidebar);
     }
+
+    // Auto-hide flash messages
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(alert => {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 500);
+        });
+    }, 5000);
 </script>
 
 {% block javascripts %}{% endblock %}

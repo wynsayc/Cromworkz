@@ -1,0 +1,349 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-background-light">
+    
+    {# Header Section #}
+    <div class="bg-surface-white border-b border-divider/30 px-6 md:px-8 py-6 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-sidebar-text flex items-center gap-3">
+                        <i class="bi bi-speedometer2 text-primary"></i>
+                        Dashboard
+                    </h1>
+                    <p class="text-text-muted text-sm mt-1" id="currentDate"></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{{ path('app_profile_settings') }}" class="flex items-center gap-2 px-4 py-2 bg-surface-white border border-divider rounded-lg text-text-muted hover:text-sidebar-text hover:border-primary transition duration-150">
+                        <i class="bi bi-person-circle"></i>
+                        <span class="hidden md:inline">Profile</span>
+                    </a>
+                    <a href="{{ path('app_logout') }}" class="flex items-center gap-2 px-4 py-2 bg-surface-white border border-divider rounded-lg text-text-muted hover:text-red-400 hover:border-red-400 transition duration-150">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="hidden md:inline">Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Main Content #}
+    <div class="px-6 md:px-8 py-8">
+        <div class="max-w-7xl mx-auto space-y-6">
+            
+            {# Stats Grid #}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                {# Total Blood Units Card #}
+                <div class="bg-surface-white border border-divider rounded-xl p-6 shadow-subtle hover:border-primary transition duration-300 hover:-translate-y-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <i class="bi bi-droplet-fill text-primary text-2xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-text-muted uppercase tracking-wide">Total Units</p>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-3xl md:text-4xl font-bold font-mono text-primary">{{ stats.total_units_available ?? 0 }}</p>
+                        <p class="text-xs text-text-muted flex items-center gap-1">
+                            <i class="bi bi-archive"></i>
+                            Blood Units Available
+                        </p>
+                    </div>
+                </div>
+
+                {# Critical Stock Card #}
+                <div class="bg-surface-white border border-divider rounded-xl p-6 shadow-subtle hover:border-warning transition duration-300 hover:-translate-y-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 bg-warning/20 rounded-lg flex items-center justify-center">
+                            <i class="bi bi-exclamation-triangle text-warning text-2xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-text-muted uppercase tracking-wide">Critical Stock</p>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-3xl md:text-4xl font-bold font-mono text-warning">{{ stats.critical_inventory|length }}</p>
+                        <p class="text-xs text-warning flex items-center gap-1">
+                            <i class="bi bi-arrow-down"></i>
+                            Blood Types Low
+                        </p>
+                    </div>
+                </div>
+
+                {# Blood Types Card #}
+                <div class="bg-surface-white border border-divider rounded-xl p-6 shadow-subtle hover:border-success transition duration-300 hover:-translate-y-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 bg-success/20 rounded-lg flex items-center justify-center">
+                            <i class="bi bi-grid-3x3 text-success text-2xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-text-muted uppercase tracking-wide">Blood Types</p>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-3xl md:text-4xl font-bold font-mono text-success">{{ stats.blood_type_distribution|length }}</p>
+                        <p class="text-xs text-success flex items-center gap-1">
+                            <i class="bi bi-check-circle"></i>
+                            Types Tracked
+                        </p>
+                    </div>
+                </div>
+
+                {# Max Blood Units Card #}
+                <div class="bg-surface-white border border-divider rounded-xl p-6 shadow-subtle hover:border-blue-500 transition duration-300 hover:-translate-y-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                            <i class="bi bi-bar-chart text-blue-500 text-2xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-text-muted uppercase tracking-wide">Highest Stock</p>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-3xl md:text-4xl font-bold font-mono text-blue-500">{{ stats.max_blood_units ?? 0 }}</p>
+                        <p class="text-xs text-blue-500 flex items-center gap-1">
+                            <i class="bi bi-arrow-up"></i>
+                            Units (Single Type)
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            {# Critical Stock Alert #}
+            {% if stats.critical_inventory|length > 0 %}
+            <div class="bg-gradient-to-r from-warning/10 to-warning/5 border border-warning/30 rounded-xl p-6 shadow-subtle">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 bg-warning/20 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="bi bi-exclamation-triangle-fill text-warning text-2xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-sidebar-text mb-2">Critical Stock Alert</h3>
+                        <p class="text-sm text-text-muted mb-4">The following blood types are at or below critical levels:</p>
+                        <div class="flex flex-wrap gap-3">
+                            {% for blood in stats.critical_inventory %}
+                            <div class="inline-flex items-center gap-2 px-4 py-2 bg-surface-white border border-warning rounded-lg">
+                                <span class="font-bold font-mono text-primary text-lg">{{ blood.bloodType }}</span>
+                                <span class="text-sm text-text-muted">{{ blood.total }} units</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {# Charts Section #}
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                {# Monthly Inventory Updates Chart #}
+                <div class="lg:col-span-2 bg-surface-white border border-divider rounded-xl shadow-subtle overflow-hidden">
+                    <div class="bg-gradient-to-r from-primary/10 to-secondary/10 border-b border-divider px-6 py-4 flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-sidebar-text flex items-center gap-2">
+                            <i class="bi bi-graph-up text-primary"></i>
+                            Monthly Inventory Activity
+                        </h3>
+                        <span class="px-3 py-1 bg-primary/20 text-primary rounded-full text-xs font-semibold border border-primary/30">
+                            {{ 'now'|date('Y') }}
+                        </span>
+                    </div>
+                    <div class="p-6">
+                        <canvas id="inventoryUpdatesChart"></canvas>
+                    </div>
+                </div>
+
+                {# Blood Type Distribution Chart #}
+                <div class="bg-surface-white border border-divider rounded-xl shadow-subtle overflow-hidden">
+                    <div class="bg-gradient-to-r from-primary/10 to-secondary/10 border-b border-divider px-6 py-4">
+                        <h3 class="text-lg font-semibold text-sidebar-text flex items-center gap-2">
+                            <i class="bi bi-pie-chart text-primary"></i>
+                            Blood Distribution
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <canvas id="bloodTypeChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            {# Blood Type Inventory Grid #}
+            <div class="bg-surface-white border border-divider rounded-xl shadow-subtle overflow-hidden">
+                <div class="bg-gradient-to-r from-primary/10 to-secondary/10 border-b border-divider px-6 py-4">
+                    <h3 class="text-lg font-semibold text-sidebar-text flex items-center gap-2">
+                        <i class="bi bi-droplet-half text-primary"></i>
+                        Blood Inventory Overview
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+                        {% for stat in stats.blood_type_distribution %}
+                        <div class="bg-background-light border 
+                            {% if stat.total <= 10 %}
+                                border-warning/30 hover:border-warning
+                            {% elseif stat.total <= 20 %}
+                                border-blue-500/30 hover:border-blue-500
+                            {% else %}
+                                border-success/30 hover:border-success
+                            {% endif %}
+                            rounded-lg p-4 text-center transition duration-150">
+                            <p class="text-2xl font-bold font-mono text-primary mb-2">{{ stat.bloodType }}</p>
+                            <p class="text-xl font-semibold text-sidebar-text mb-2">{{ stat.total }}</p>
+                            <p class="text-xs font-semibold uppercase tracking-wide 
+                                {% if stat.total <= 10 %}
+                                    text-warning
+                                {% elseif stat.total <= 20 %}
+                                    text-blue-500
+                                {% else %}
+                                    text-success
+                                {% endif %}">
+                                {% if stat.total <= 10 %}
+                                    Critical
+                                {% elseif stat.total <= 20 %}
+                                    Low
+                                {% else %}
+                                    Good
+                                {% endif %}
+                            </p>
+                        </div>
+                        {% else %}
+                        <div class="col-span-8 text-center py-12 text-text-muted">
+                            <i class="bi bi-inbox text-5xl mb-4 block"></i>
+                            <p>No blood inventory data available</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Set current date
+    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+    // Get data from backend
+    const donationsByMonth = {{ stats.donations_by_month|json_encode|raw }};
+    const bloodTypeDistribution = {{ stats.blood_type_distribution|json_encode|raw }};
+    
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // Monthly inventory updates chart
+    const inventoryUpdatesCtx = document.getElementById('inventoryUpdatesChart').getContext('2d');
+    new Chart(inventoryUpdatesCtx, {
+        type: 'line',
+        data: {
+            labels: monthNames,
+            datasets: [{
+                label: 'Inventory Activity',
+                data: donationsByMonth.map(m => m.total),
+                borderColor: '#DC2626',
+                backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#DC2626',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1A1A1A',
+                    titleColor: '#FFFFFF',
+                    bodyColor: '#A3A3A3',
+                    borderColor: '#DC2626',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y + ' updates';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { 
+                        color: '#A3A3A3',
+                        font: { size: 11 },
+                        stepSize: 1
+                    },
+                    grid: { 
+                        color: '#2A2A2A',
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    ticks: { 
+                        color: '#A3A3A3',
+                        font: { size: 11 }
+                    },
+                    grid: { 
+                        display: false 
+                    }
+                }
+            }
+        }
+    });
+
+    // Blood type distribution chart
+    const bloodTypeCtx = document.getElementById('bloodTypeChart').getContext('2d');
+    new Chart(bloodTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: bloodTypeDistribution.map(b => b.bloodType),
+            datasets: [{
+                data: bloodTypeDistribution.map(b => b.total),
+                backgroundColor: [
+                    '#DC2626', '#991B1B', '#EF4444', '#7F1D1D',
+                    '#F87171', '#450A0A', '#FCA5A5', '#B91C1C'
+                ],
+                borderWidth: 2,
+                borderColor: '#1A1A1A',
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#A3A3A3',
+                        padding: 15,
+                        font: { 
+                            size: 11,
+                            family: 'Space Mono, monospace'
+                        },
+                        usePointStyle: true,
+                        pointStyle: 'circle'
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1A1A1A',
+                    titleColor: '#FFFFFF',
+                    bodyColor: '#A3A3A3',
+                    borderColor: '#DC2626',
+                    borderWidth: 1,
+                    padding: 12,
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + ' units';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

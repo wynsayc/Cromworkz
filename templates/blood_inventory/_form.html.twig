@@ -1,0 +1,98 @@
+<div class="sticky top-0 bg-surface-white border-b border-divider px-6 py-4 z-10">
+    <div class="flex items-start justify-between">
+        <div>
+            <h2 class="text-xl font-bold text-sidebar-text">{% if is_edit %}Edit Blood Inventory{% else %}Add New Blood Stock{% endif %}</h2>
+            <p class="text-sm text-text-muted mt-1">{% if is_edit %}Update blood stock details for {{ blood_inventory.bloodType }}{% else %}Enter blood inventory details{% endif %}</p>
+        </div>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-lg bg-background-light hover:bg-sidebar-hover text-text-muted hover:text-sidebar-text transition duration-150">
+            <i class="bi bi-x"></i>
+        </button>
+    </div>
+</div>
+
+{{ form_start(form, {
+    'attr': {
+        'id': 'inventoryForm',
+        'onsubmit': 'handleFormSubmit(event, "inventoryForm")',
+        'action': is_edit ? path('app_blood_inventory_edit', {'id': blood_inventory.id}) : path('app_blood_inventory_new')
+    }
+}) }}
+
+<div class="p-6">
+    <div class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+                {{ form_label(form.blood_type, 'Blood Type', {'label_attr': {'class': 'block text-sm font-semibold text-sidebar-text'}}) }}
+                {{ form_widget(form.blood_type, {'attr': {'class': 'w-full px-4 py-3 bg-background-light border border-divider rounded-lg text-sidebar-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition duration-150'}}) }}
+                {% if form.blood_type.vars.errors|length > 0 %}
+                    <span class="text-xs text-danger">{{ form_errors(form.blood_type) }}</span>
+                {% endif %}
+                <span class="text-xs text-text-muted">Select the blood type (e.g., A+, O-, AB+)</span>
+            </div>
+
+            <div class="space-y-2">
+                {{ form_label(form.units_available, 'Units Available', {'label_attr': {'class': 'block text-sm font-semibold text-sidebar-text'}}) }}
+                {{ form_widget(form.units_available, {'attr': {'class': 'w-full px-4 py-3 bg-background-light border border-divider rounded-lg text-sidebar-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition duration-150', 'placeholder': 'Enter number of units', 'min': '0'}}) }}
+                {% if form.units_available.vars.errors|length > 0 %}
+                    <span class="text-xs text-danger">{{ form_errors(form.units_available) }}</span>
+                {% endif %}
+                <span class="text-xs text-text-muted">Current stock level</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% if form.critical_level is defined %}
+            <div class="space-y-2">
+                {{ form_label(form.critical_level, 'Critical Level Threshold', {'label_attr': {'class': 'block text-sm font-semibold text-sidebar-text'}}) }}
+                {{ form_widget(form.critical_level, {'attr': {'class': 'w-full px-4 py-3 bg-background-light border border-divider rounded-lg text-sidebar-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition duration-150', 'placeholder': '10', 'min': '1'}}) }}
+                {% if form.critical_level.vars.errors|length > 0 %}
+                    <span class="text-xs text-danger">{{ form_errors(form.critical_level) }}</span>
+                {% endif %}
+                <span class="text-xs text-text-muted">Alert when stock falls below this level</span>
+            </div>
+            {% endif %}
+
+            <div class="space-y-2">
+                {{ form_label(form.storage_location, 'Storage Location', {'label_attr': {'class': 'block text-sm font-semibold text-sidebar-text'}}) }}
+                {{ form_widget(form.storage_location, {'attr': {'class': 'w-full px-4 py-3 bg-background-light border border-divider rounded-lg text-sidebar-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition duration-150', 'placeholder': 'e.g., Blood Bank Storage Unit 1'}}) }}
+                {% if form.storage_location.vars.errors|length > 0 %}
+                    <span class="text-xs text-danger">{{ form_errors(form.storage_location) }}</span>
+                {% endif %}
+                <span class="text-xs text-text-muted">Physical location of the blood storage</span>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            {{ form_label(form.expiry_date, 'Expiry Date', {'label_attr': {'class': 'block text-sm font-semibold text-sidebar-text'}}) }}
+            {{ form_widget(form.expiry_date, {'attr': {'class': 'w-full px-4 py-3 bg-background-light border border-divider rounded-lg text-sidebar-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition duration-150'}}) }}
+            {% if form.expiry_date.vars.errors|length > 0 %}
+                <span class="text-xs text-danger">{{ form_errors(form.expiry_date) }}</span>
+            {% endif %}
+            <span class="text-xs text-text-muted">Date when blood units expire</span>
+        </div>
+
+        <div class="space-y-2">
+            {{ form_label(form.notes, 'Notes', {'label_attr': {'class': 'block text-sm font-semibold text-sidebar-text'}}) }}
+            {{ form_widget(form.notes, {'attr': {'class': 'w-full px-4 py-3 bg-background-light border border-divider rounded-lg text-sidebar-text focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition duration-150 resize-y', 'placeholder': 'Add any additional notes...', 'rows': '4'}}) }}
+            {% if form.notes.vars.errors|length > 0 %}
+                <span class="text-xs text-danger">{{ form_errors(form.notes) }}</span>
+            {% endif %}
+            <span class="text-xs text-text-muted">Optional additional information</span>
+        </div>
+
+        {{ form_rest(form) }}
+    </div>
+</div>
+
+<div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-divider">
+    <button type="button" onclick="closeModal()" class="px-6 py-2.5 bg-background-light hover:bg-sidebar-hover text-text-muted hover:text-sidebar-text border border-divider rounded-lg transition duration-150 font-medium flex items-center gap-2">
+        <i class="bi bi-x-circle"></i>
+        Cancel
+    </button>
+    <button type="submit" class="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-lg transition duration-150 font-medium flex items-center gap-2">
+        <i class="bi bi-check-circle"></i>
+        {% if is_edit %}Update Inventory{% else %}Create Inventory{% endif %}
+    </button>
+</div>
+
+{{ form_end(form) }}
